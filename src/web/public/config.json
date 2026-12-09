@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "https://localhost:5101/api/v1",
+  "auth": {
+    "issuer": "https://localhost:5001/",
+    "clientId": "events-spa",
+    "scope": "openid profile email roles offline_access events.api"
+  },
+  "currency": "USD"
+}

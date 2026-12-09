@@ -1,0 +1,112 @@
+<header class="page-header">
+  <a mat-button routerLink="/events"><mat-icon>arrow_back</mat-icon>Back to events</a>
+  <h1>{{ isEdit ? 'Edit event' : 'New event' }}</h1>
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading event" />
+}
+
+@if (conflict()) {
+  <div class="banner banner-warning" role="alert">
+    <mat-icon>sync_problem</mat-icon>
+    <span>Someone else changed this event after you opened it. Reload to see their changes (your edits will be lost).</span>
+    <button mat-button type="button" (click)="load()">Reload</button>
+  </div>
+}
+
+@if (formError(); as message) {
+  <div class="banner banner-error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ message }}</span>
+  </div>
+}
+
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-form-field class="span-2">
+    <mat-label>Title</mat-label>
+    <input matInput formControlName="title" [maxlength]="limits.title" required autocomplete="off" />
+    <mat-hint align="end">{{ form.controls.title.value.length }} / {{ limits.title }}</mat-hint>
+    @if (hasError('title', 'required')) { <mat-error>Title is required.</mat-error> }
+    @if (hasError('title', 'server')) { <mat-error>{{ form.controls.title.getError('server') }}</mat-error> }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Category</mat-label>
+    <input matInput formControlName="category" [matAutocomplete]="categoryAuto" [maxlength]="limits.category" required />
+    <mat-autocomplete #categoryAuto="matAutocomplete">
+      @for (c of categories; track c) {
+        <mat-option [value]="c">{{ c }}</mat-option>
+      }
+    </mat-autocomplete>
+    @if (hasError('category', 'required')) { <mat-error>Category is required.</mat-error> }
+    @if (hasError('category', 'server')) { <mat-error>{{ form.controls.category.getError('server') }}</mat-error> }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="status" required>
+      @for (s of statuses; track s) {
+        <mat-option [value]="s">{{ s }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field class="span-2">
+    <mat-label>Venue</mat-label>
+    <mat-icon matPrefix>place</mat-icon>
+    <input matInput formControlName="venue" [maxlength]="limits.venue" required />
+    @if (hasError('venue', 'required')) { <mat-error>Venue is required.</mat-error> }
+    @if (hasError('venue', 'server')) { <mat-error>{{ form.controls.venue.getError('server') }}</mat-error> }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Starts</mat-label>
+    <input matInput type="datetime-local" formControlName="startsAt" required />
+    @if (hasError('startsAt', 'required')) { <mat-error>Start is required.</mat-error> }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Ends</mat-label>
+    <input matInput type="datetime-local" formControlName="endsAt" required />
+    @if (hasError('endsAt', 'required')) { <mat-error>End is required.</mat-error> }
+    @if (hasError('endsAt', 'server')) { <mat-error>{{ form.controls.endsAt.getError('server') }}</mat-error> }
+    @if (form.hasError('endBeforeStart') && form.controls.endsAt.touched) {
+      <mat-hint class="error-hint">End must be after start.</mat-hint>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Capacity</mat-label>
+    <input matInput type="number" formControlName="capacity" min="0" [max]="limits.capacity" step="1" required />
+    @if (hasError('capacity', 'min') || hasError('capacity', 'max')) {
+      <mat-error>Capacity must be between 0 and {{ limits.capacity }}.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Ticket price</mat-label>
+    <input matInput type="number" formControlName="ticketPrice" min="0" step="0.01" required />
+    @if (hasError('ticketPrice', 'min')) { <mat-error>Price cannot be negative.</mat-error> }
+  </mat-form-field>
+
+  <mat-form-field class="span-2">
+    <mat-label>Description</mat-label>
+    <textarea matInput formControlName="description" rows="5" [maxlength]="limits.description"></textarea>
+    <mat-hint align="end">{{ form.controls.description.value.length }} / {{ limits.description }}</mat-hint>
+  </mat-form-field>
+
+  @if (audit(); as a) {
+    <p class="audit span-2">
+      Created by {{ a.createdBy }} on {{ a.createdAt | date: 'medium' }}
+      @if (a.updatedAt) { · Last updated by {{ a.updatedBy }} on {{ a.updatedAt | date: 'medium' }} }
+    </p>
+  }
+
+  <div class="actions span-2">
+    <a mat-button routerLink="/events">Cancel</a>
+    <button mat-flat-button type="submit" [disabled]="saving() || loading()">
+      {{ saving() ? 'Saving…' : isEdit ? 'Save changes' : 'Create event' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,57 @@
+@use '@angular/material' as mat;
+
+// ---- Angular Material (M3) theme --------------------------------------------------------------
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: -1,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+// ---- Snackbar variants (NotificationService) --------------------------------------------------
+.snack-error {
+  --mat-snackbar-container-color: var(--mat-sys-error);
+  --mat-snackbar-supporting-text-color: var(--mat-sys-on-error);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error);
+}
+
+// ---- AG Grid status column (class names set in EventListComponent.columnDefs) -----------------
+.status-cell {
+  font-weight: 500;
+}
+
+.status-draft {
+  color: #6b7280;
+}
+
+.status-published {
+  color: #15803d;
+}
+
+.status-cancelled {
+  color: #b91c1c;
+  text-decoration: line-through;
+}
+
+.status-completed {
+  color: #1d4ed8;
+}

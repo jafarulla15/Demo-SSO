@@ -1,0 +1,66 @@
+<header class="page-header">
+  <div>
+    <h1>Events</h1>
+    <p class="subtitle" aria-live="polite">
+      @if (totalCount() !== null) {
+        {{ totalCount() }} {{ totalCount() === 1 ? 'event' : 'events' }}
+      } @else {
+        Loading…
+      }
+    </p>
+  </div>
+  @if (auth.canWrite()) {
+    <a mat-flat-button routerLink="/events/new">
+      <mat-icon>add</mat-icon>
+      New event
+    </a>
+  }
+</header>
+
+<div class="toolbar">
+  <mat-form-field class="search">
+    <mat-label>Search title, category, venue, description</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput type="search" [formControl]="search" maxlength="200" autocomplete="off" />
+    @if (search.value) {
+      <button mat-icon-button matSuffix aria-label="Clear search" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <span class="spacer"></span>
+
+  <button mat-button matTooltip="Clear search and all column filters" (click)="clearFilters()">
+    <mat-icon>filter_alt_off</mat-icon>
+    Clear filters
+  </button>
+  <button mat-button matTooltip="Restore default column order, widths and sort" (click)="resetLayout()">
+    <mat-icon>view_column</mat-icon>
+    Reset layout
+  </button>
+  <button mat-icon-button matTooltip="Refresh" aria-label="Refresh" (click)="reload()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</div>
+
+<ag-grid-angular
+  class="grid"
+  [theme]="theme"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [initialState]="initialState"
+  rowModelType="infinite"
+  [cacheBlockSize]="blockSize"
+  [maxBlocksInCache]="20"
+  [maxConcurrentDatasourceRequests]="2"
+  [infiniteInitialRowCount]="1"
+  [blockLoadDebounceMillis]="100"
+  [getRowId]="getRowId"
+  [tooltipShowDelay]="500"
+  [enableCellTextSelection]="true"
+  [suppressCellFocus]="false"
+  (gridReady)="onGridReady($event)"
+  (stateUpdated)="onStateUpdated($event)"
+  (rowDoubleClicked)="onRowDoubleClicked($event)"
+/>

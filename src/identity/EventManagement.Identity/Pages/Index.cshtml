@@ -1,0 +1,38 @@
+@page
+@using Microsoft.AspNetCore.Identity
+@using EventManagement.Identity.Data
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Event Management · Sign-in</title>
+    <link rel="stylesheet" href="~/Identity/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+<main class="container py-5" style="max-width: 560px">
+    <h1 class="h3 mb-3">Event Management – Identity Provider</h1>
+    <p class="text-muted">
+        This service handles sign-in for Event Management applications (OpenID Connect).
+        You are normally sent here automatically by the app.
+    </p>
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <p>Signed in as <strong>@User.Identity?.Name</strong>.</p>
+        <a class="btn btn-outline-primary" asp-area="Identity" asp-page="/Account/Manage/Index">Manage account</a>
+        <form class="d-inline" method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/">
+            <button type="submit" class="btn btn-link">Sign out</button>
+        </form>
+    }
+    else
+    {
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+        <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+    }
+</main>
+</body>
+</html>

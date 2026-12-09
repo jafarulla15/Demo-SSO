@@ -1,0 +1,23 @@
+@page
+@model EventManagement.Identity.Areas.Identity.Pages.Account.ExternalLoginModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    // Self-contained: only rendered when an external sign-in cannot complete (otherwise it redirects).
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>External sign-in · Event Management</title>
+    <link rel="stylesheet" href="~/Identity/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+<main class="container py-5" style="max-width: 560px">
+    <h1 class="h4 mb-3">External sign-in</h1>
+    <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+    <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Back to sign in</a>
+</main>
+</body>
+</html>

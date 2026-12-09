@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSO Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear technical walkthrough, calm and exact, like a lab notebook of a real run.
+   IDEA: a flight recorder: each frame is a real screenshot with the "black box" line of what happened under it.
+   PICTURE: a sequence map of the five systems with the numbered hops of the run.
+   COLOUR and TYPE: ice ground, ink text, one hot pink for the moment something crosses a boundary; Space Grotesk + Inter.
+   LAYOUT: map first, then acts; each step = screenshot left, explanation right; stacks below 820px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f2f7);--soft:light-dark(#3d5a66,#9dbdc9);
+  --card:light-dark(#ffffff,#0b2f3e);--line:light-dark(#b9d9e4,#1d4a5c);--hot:#ff2e7e;--ok:light-dark(#0b7a4b,#5fd6a0);
+  --code:light-dark(#eef7fa,#082834)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;overflow-wrap:anywhere}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{display:grid;gap:28px}
+.lede{font-size:17px;max-width:68ch;color:var(--soft);margin:14px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px;font-size:14.5px}
+.facts b{display:block;font-family:"Space Grotesk";font-size:22px;color:var(--ink)}
+.facts span{color:var(--soft)}
+.map{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+.map svg{display:block;width:100%;min-width:680px;height:auto}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--card);border-block:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;min-height:44px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--hot);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.act{border-top:1px solid var(--line)}
+.act>.wrap>p{max-width:70ch;color:var(--soft);margin:10px 0 0}
+.step{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:32px}
+@media(max-width:820px){.step{grid-template-columns:minmax(0,1fr)}}
+.shot{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;padding:0;display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.shot:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.shot img{display:block;width:100%;height:auto}
+.shot .url{display:block;padding:7px 12px;border-bottom:1px solid var(--line);font:12.5px "JetBrains Mono",monospace;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 14px "Space Grotesk";margin-right:10px;vertical-align:2px}
+.txt p{margin:10px 0 0}
+.under{margin-top:14px;padding:12px 14px;background:var(--code);border-left:3px solid var(--hot);border-radius:0 8px 8px 0;font-size:14.5px}
+.under .k{font-family:"Space Grotesk";display:block;margin-bottom:2px}
+.pass{color:var(--ok);font-weight:600}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:28px;max-width:860px}
+.note h3{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:16px;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk";font-weight:600}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(3,18,25,.86)}
+dialog img{display:block;max-width:96vw;max-height:88vh;border-radius:8px}
+dialog button{margin-top:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#06222e;font:600 15px Inter;cursor:pointer}
+footer{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.shot img{transition:transform .25s}.shot:hover img{transform:scale(1.01)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>One account, two apps, one login: a real SSO run, step by step</h1>
+      <p class="lede">A real Chrome browser was driven through the running local stack: a new user registers, confirms the email, logs in, opens private content, calls the API, opens a second app <em>without a password</em>, then signs out everywhere. Every picture below is a real screenshot from that run.</p>
+      <div class="facts">
+        <div><b>14 / 14</b><span>steps passed</span></div>
+        <div><b>1 password prompt</b><span>for 2 apps</span></div>
+        <div><b>1,001 events</b><span>returned by the API</span></div>
+        <div><b class="mono" style="font-size:15px;padding-top:6px">maria.lopez.004205@example.com</b><span>throwaway sample user (example.com is a reserved domain)</span></div>
+      </div>
+    </div>
+    <div class="map" role="img" aria-label="Sequence map of the five systems and the numbered steps of the run">
+      <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" style="color:var(--line)" stroke-width="1.5" stroke-dasharray="4 5">
+          <line x1="100" y1="62" x2="100" y2="290"/><line x1="300" y1="62" x2="300" y2="290"/><line x1="500" y1="62" x2="500" y2="290"/><line x1="700" y1="62" x2="700" y2="290"/><line x1="900" y1="62" x2="900" y2="290"/>
+        </g>
+        <g font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" text-anchor="middle">
+          <rect x="20" y="10" width="160" height="50" rx="10" fill="var(--ink)"/><text x="100" y="40" fill="var(--bg)">Browser (Maria)</text>
+          <rect x="220" y="10" width="160" height="50" rx="10" fill="var(--card)" stroke="var(--ink)"/><text x="300" y="32" fill="var(--ink)">SSO Test Site</text><text x="300" y="50" fill="var(--soft)" font-size="12" font-family="Inter">:4300</text>
+          <rect x="420" y="10" width="160" height="50" rx="10" fill="var(--hot)"/><text x="500" y="32" fill="#fff">Identity Provider</text><text x="500" y="50" fill="#fff" font-size="12" font-family="Inter">:5001</text>
+          <rect x="620" y="10" width="160" height="50" rx="10" fill="var(--card)" stroke="var(--ink)"/><text x="700" y="32" fill="var(--ink)">Events API</text><text x="700" y="50" fill="var(--soft)" font-size="12" font-family="Inter">:5101</text>
+          <rect x="820" y="10" width="160" height="50" rx="10" fill="var(--card)" stroke="var(--ink)"/><text x="900" y="32" fill="var(--ink)">Event Management</text><text x="900" y="50" fill="var(--soft)" font-size="12" font-family="Inter">:4200</text>
+        </g>
+        <g stroke-width="2" font-size="12.5" style="color:var(--ink)" fill="var(--ink)">
+          <line x1="300" y1="92" x2="496" y2="92" stroke="currentColor" marker-end="url(#a)"/><text x="310" y="85">2 · /private → redirect to login</text>
+          <line x1="500" y1="132" x2="104" y2="132" stroke="currentColor" marker-end="url(#a)"/><text x="190" y="125">3–6 · register, confirm, log in</text>
+          <line x1="500" y1="172" x2="304" y2="172" stroke="var(--hot)" style="color:var(--hot)" marker-end="url(#a)"/><text x="330" y="165" fill="var(--hot)">7 · code + PKCE → tokens</text>
+          <line x1="300" y1="212" x2="696" y2="212" stroke="currentColor" marker-end="url(#a)"/><text x="520" y="205">8 · Bearer token → 200</text>
+          <line x1="900" y1="252" x2="504" y2="252" stroke="var(--hot)" style="color:var(--hot)" marker-end="url(#a)"/><text x="560" y="245" fill="var(--hot)">10 · same session cookie → no password</text>
+          <line x1="300" y1="285" x2="496" y2="285" stroke="currentColor" marker-end="url(#a)"/><text x="310" y="279">12 · sign out everywhere</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#act-anon">1 Anonymous</a><a href="#act-register">2 Register</a><a href="#act-login">3 Log in</a><a href="#act-private">4 Private resource</a><a href="#act-sso">5 Second app</a><a href="#act-logout">6 Sign out</a><a href="#cast">Who does what</a>
+</nav>
+
+<main id="acts"></main>
+
+<section class="band act" id="cast">
+  <div class="wrap">
+    <h2>Who does what</h2>
+    <table class="stack">
+      <thead><tr><th>Part</th><th>Address</th><th>Role in the story</th></tr></thead>
+      <tbody>
+        <tr><td>Identity Provider (IdP)</td><td><code>https://localhost:5001</code></td><td>Owns accounts and passwords, shows login and register pages, keeps the <b>SSO session cookie</b>, issues tokens.</td></tr>
+        <tr><td>SSO Test Site</td><td><code>http://localhost:4300</code></td><td>OIDC client <code>sso-test-spa</code>. Has public and private pages.</td></tr>
+        <tr><td>Event Management</td><td><code>http://localhost:4200</code></td><td>OIDC client <code>events-spa</code>. The real app: the events grid.</td></tr>
+        <tr><td>Events API</td><td><code>https://localhost:5101</code></td><td>Trusts only tokens signed by the IdP with <code>aud = events-api</code>. Has no login page of its own.</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <h3>To run it yourself</h3>
+      <p style="margin:0">Open http://localhost:4300 in a private window and follow the same steps. In Development the confirmation link is shown on screen instead of being emailed. Google and Microsoft buttons appear on the login page once their client IDs are set with <code>dotnet user-secrets</code>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Captured from the local development stack with headless Chrome. Sample user and data are throwaway test values.</div></footer>
+
+<dialog id="zoom"><img id="zimg" alt=""><button id="zclose" type="button">Close</button></dialog>
+
+<script>
+{
+const acts=[
+ {id:'act-anon',t:'Act 1: Anonymous visitor',p:'Maria has no account yet. Public content opens freely; private content does not.',steps:[
+  {f:'01-public-anonymous.png',u:'http://localhost:4300/public',h:'Public content needs nothing',d:'The badge says <b>Not signed in</b>, yet the page loads. No token, no call to the IdP.',b:'Behind it',x:'The route has no guard. The browser only talks to :4300.'},
+  {f:'02-private-redirects-to-idp-login.png',u:'https://localhost:5001/Identity/Account/Login?ReturnUrl=/connect/authorize?…',h:'Private content sends her to the IdP',d:'Clicking <b>Private content</b> trips the route guard. The app redirects the browser to the IdP\'s login page.',b:'Behind it',x:'The redirect is <code>/connect/authorize?client_id=sso-test-spa&amp;response_type=code&amp;scope=openid profile email roles offline_access events.api&amp;code_challenge=…&amp;code_challenge_method=S256</code>. The app keeps the PKCE secret (verifier) in the tab; only its SHA-256 hash travels.'}]},
+ {id:'act-register',t:'Act 2: Registration at the IdP',p:'Accounts live only at the IdP. Neither app ever sees the password.',steps:[
+  {f:'03-register-form.png',u:'https://localhost:5001/Identity/Account/Register',h:'Register a new account',d:'Email and a 12+ character password with upper, lower, digit and symbol.',b:'Behind it',x:'ASP.NET Core Identity hashes the password (PBKDF2) and stores the user in <code>EventManagementIdentity</code>. Development gives every new user the <code>EventManager</code> role.'},
+  {f:'04-register-confirmation.png',u:'https://localhost:5001/Identity/Account/RegisterConfirmation',h:'Account created, not yet usable',d:'Logins are refused until the email is confirmed. In Development the link is shown on screen.',b:'Behind it',x:'In Production the IdP refuses to start without SMTP, so this link is only ever emailed there.'},
+  {f:'05-email-confirmed.png',u:'https://localhost:5001/Identity/Account/ConfirmEmail?userId=…&code=…',h:'Email confirmed',d:'The one-time code in the link is checked and <code>EmailConfirmed</code> becomes true.',b:'Behind it',x:'The code is a signed, expiring token tied to the user\'s security stamp.'}]},
+ {id:'act-login',t:'Act 3: Log in and receive tokens',p:'One password entry creates the SSO session that every app will share.',steps:[
+  {f:'06-login-form.png',u:'https://localhost:5001/Identity/Account/Login?ReturnUrl=/connect/authorize?…',h:'Log in once',d:'Maria opens Private content again and logs in with her new account.',b:'Behind it',x:'The IdP sets its <b>session cookie</b> <code>__Host-EventMgmt.Idp</code> (HttpOnly, Secure, on :5001 only). This cookie <i>is</i> the single sign-on.'},
+  {f:'07-private-content-signed-in.png',u:'http://localhost:4300/private',h:'Back in the app, signed in',d:'Name, email, user id (<code>sub</code>) and role <b>EventManager</b>, all read from the tokens.',b:'Behind it, in under a second',x:'IdP redirects to <code>/auth/callback?code=…&amp;iss=…</code> → app POSTs the code <i>plus the PKCE verifier</i> to <code>/connect/token</code> → gets ID token, access token (15 min) and refresh token, kept in <code>sessionStorage</code>.'}]},
+ {id:'act-private',t:'Act 4: Use the private resource (the API)',p:'The token is the key. The API never sees a password or a cookie.',steps:[
+  {f:'08-api-call-result.png',u:'http://localhost:4300/private',h:'API accepts the token',d:'<span class="pass">✓ API accepted the token — 1001 events visible.</span>',b:'Behind it',x:'<code>POST https://localhost:5101/api/v1/events/search</code> with <code>Authorization: Bearer …</code>. The API checks signature (via the IdP\'s public keys), <code>iss</code>, <code>aud = events-api</code>, <code>exp</code>, <code>typ = at+jwt</code>, and the <code>events.api</code> scope.'},
+  {f:'09-access-token-claims.png',u:'http://localhost:4300/private',h:'What is inside the access token',d:'<code>aud</code> events-api · <code>client_id</code> sso-test-spa · <code>role</code> EventManager · <code>scope</code> includes events.api · <code>exp − iat</code> = 900 s (15 min).',b:'Why it matters',x:'<code>role</code> + <code>scope</code> decide what she may do: EventManager can create, edit and delete; a user without a role could only read.'}]},
+ {id:'act-sso',t:'Act 5: The second app — no password',p:'This is the actual SSO proof.',steps:[
+  {f:'10-sso-event-management-grid.png',u:'http://localhost:4200/events',h:'Event Management opens straight to the grid',d:'Maria opens a different app, with a different client id. No login page appears; the grid loads her 1,001 events.',b:'Behind it',x:'4200 redirects to <code>/connect/authorize?client_id=events-spa…</code>. The browser sends the :5001 session cookie, the IdP recognises her, and <b>immediately</b> returns a code. A new token pair is issued for <code>events-spa</code>; same <code>sub</code>, same person.'},
+  {f:'11-home-signed-in.png',u:'http://localhost:4300/',h:'Both apps signed in at once',d:'Home on 4300 shows <b>Signed in to this app</b> while 4200 is signed in too. Each app holds its own tokens; they share only the IdP session.',b:'Tip',x:'<b>Check SSO session (prompt=none)</b> asks the IdP silently. With a session it signs you in, without one you get <code>login_required</code> and no page.'}]},
+ {id:'act-logout',t:'Act 6: Sign out everywhere',p:'Ending the IdP session stops all apps from getting new tokens.',steps:[
+  {f:'12-signed-out.png',u:'http://localhost:4300/',h:'Signed out',d:'<b>Sign out everywhere</b> goes to <code>/connect/logout</code>. The IdP deletes its session cookie and returns to 4300, now <b>Not signed in</b>.',b:'Behind it',x:'The refresh token of this app is revoked too.'},
+  {f:'13-old-tab-still-has-tokens.png',u:'http://localhost:4200/events',h:'Gotcha: a tab that was already open still works',d:'Reloading the old 4200 tab still shows data. That tab kept its own access token in <code>sessionStorage</code>, and the API trusts a signed token until it expires (at most 15 minutes).',b:'Why this is by design',x:'The API validates tokens offline (no call to the IdP per request). Short lifetimes bound the window; when the token needs refreshing, the IdP has no session and the app must log in again.'},
+  {f:'14-event-management-requires-login.png',u:'https://localhost:5001/Identity/Account/Login?ReturnUrl=…client_id=events-spa…',h:'Any new visit must log in again',d:'Opening Event Management in a new tab goes to the IdP, which has no session now, so it shows the login page. <span class="pass">Single logout works.</span>',b:'Compare with step 10',x:'Same app, same URL, but no session cookie at :5001 any more, so no silent sign-in.'}]}
+];
+let n=0;
+document.getElementById('acts').innerHTML=acts.map(a=>`<section class="band act" id="${a.id}"><div class="wrap"><h2>${a.t}</h2><p>${a.p}</p>${a.steps.map(s=>{n++;return `<div class="step"><button class="shot" type="button" data-src="shots/${s.f}" aria-label="Enlarge screenshot ${n}"><span class="url">${s.u}</span><img src="shots/${s.f}" alt="Screenshot ${n}: ${s.h}" loading="lazy" width="1280" height="800"></button><div class="txt"><h3><span class="num">${n}</span>${s.h}</h3><p>${s.d}</p><div class="under"><span class="k">${s.b}</span>${s.x}</div></div></div>`}).join('')}</div></section>`).join('');
+const dlg=document.getElementById('zoom'),zi=document.getElementById('zimg');
+document.getElementById('acts').addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b)return;zi.src=b.dataset.src;zi.alt=b.querySelector('img').alt;try{dlg.showModal()}catch{}});
+document.getElementById('zclose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+}
+</script>
+</body>
+</html>

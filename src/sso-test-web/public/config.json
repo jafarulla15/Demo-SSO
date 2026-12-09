@@ -1,0 +1,10 @@
+{
+  "appName": "SSO Test Site",
+  "apiBaseUrl": "https://localhost:5101/api/v1",
+  "otherAppUrl": "http://localhost:4200",
+  "auth": {
+    "issuer": "https://localhost:5001/",
+    "clientId": "sso-test-spa",
+    "scope": "openid profile email roles offline_access events.api"
+  }
+}

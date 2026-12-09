@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.vs/
+**/.vscode/
+**/TestResults/
+.git/
+.github/
+docs/
+tests/
+.env
+**/*.pfx
+**/*.pem
+**/*.key
+**/appsettings.Development.json
